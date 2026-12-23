@@ -27,7 +27,7 @@ async function call(path: string, init: RequestInit = {}, env: Partial<Env> = {}
   while (pending.length) await pending.shift();
   return r;
 }
-const brokenDb = { prepare() { throw new Error(`D1_ERROR: boom for ${EMAIL}`); } } as unknown as Env['DB'];
+const brokenDb = { prepare() { throw new Error(`D1_ERROR: boom for ${EMAIL}`, { cause: new Error(`boom for ${EMAIL}`) }); } } as unknown as Env['DB'];
 const magicLink = {
   method: 'POST', body: JSON.stringify({ email: EMAIL, callbackURL: '/account/' }),
   headers: { 'content-type': 'application/json', origin: ORIGIN, cookie: 'secret-cookie=abc', 'cf-connecting-ip': '203.0.113.9' },

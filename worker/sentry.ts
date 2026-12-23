@@ -3,6 +3,7 @@
  * 送出的事件由 scrubEvent 以白名單重建；Email、Cookie、標頭、IP、query、請求內容都不在其中。
  */
 import { captureException, type CloudflareOptions, type ErrorEvent } from '@sentry/cloudflare';
+import { isAPIError } from 'better-auth/api';
 import type { Env } from './env';
 
 /** 錯誤訊息可能夾帶使用者輸入：遮蔽 Email、網址 query、引號內的值與長識別碼 */
@@ -45,6 +46,6 @@ export const sentryOptions = (env: Env): CloudflareOptions => ({
 /** 回報被框架接住、已轉成 500 的錯誤（不會再往外拋，SDK 自己看不到） */
 export function reportError(error: unknown, route: string) {
   // Better Auth 的 APIError 沒有堆疊，真正的錯誤在 cause
-  const root = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+  const root = isAPIError(error) && error.cause instanceof Error ? error.cause : error;
   captureException(root, { captureContext: { tags: { route: scrubText(route) } }, mechanism: { type: 'generic', handled: false } });
 }
