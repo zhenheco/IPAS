@@ -54,6 +54,14 @@ it('reports an error caught by Better Auth, without personal data', async () => 
   expectCleanEvent();
 });
 
+// 查登入狀態時 D1 故障：Better Auth 把原錯誤包成 APIError（原錯誤在 cause），並在端點內就轉成回應
+it.each(['/api/me', '/api/auth/get-session'])('reports the root cause once when the session lookup fails: %s', async (path) => {
+  const cookie = await harness().signIn(EMAIL);
+  const r = await call(path, { headers: { cookie } }, { DB: brokenDb });
+  expect(r.status).toBe(500);
+  expectCleanEvent();
+});
+
 it('sends nothing for expected 4xx responses', async () => {
   expect((await call('/api/me')).status).toBe(401);
   expect((await call('/api/auth/sign-in/magic-link', { ...magicLink, body: '{"email":"bad"}' })).status).toBe(400);

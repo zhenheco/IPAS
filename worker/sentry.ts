@@ -44,5 +44,7 @@ export const sentryOptions = (env: Env): CloudflareOptions => ({
 
 /** 回報被框架接住、已轉成 500 的錯誤（不會再往外拋，SDK 自己看不到） */
 export function reportError(error: unknown, route: string) {
-  captureException(error, { captureContext: { tags: { route: scrubText(route) } }, mechanism: { type: 'generic', handled: false } });
+  // Better Auth 的 APIError 沒有堆疊，真正的錯誤在 cause
+  const root = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+  captureException(root, { captureContext: { tags: { route: scrubText(route) } }, mechanism: { type: 'generic', handled: false } });
 }
