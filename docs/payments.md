@@ -118,9 +118,13 @@ D1 不支援互動式交易，需要「全部成功或全部失敗」的寫入�
 
 ## 環境變數與秘密
 
-`vars`（`wrangler.app.jsonc`）：`BETTER_AUTH_URL`（網站網址）、`PAYMENT_API_BASE`（`https://affiliate.1wayseo.com`；sandbox 為 `https://sandbox.affiliate.1wayseo.com`）、`PAYMENT_SITE_CODE`（`IPAS`）、`EMAIL_PROVIDER`、`EMAIL_FROM`。
+`vars`（`wrangler.app.jsonc`）：`BETTER_AUTH_URL`（網站網址）、`PAYMENT_API_BASE`（`https://affiliate.1wayseo.com`；sandbox 為 `https://sandbox.affiliate.1wayseo.com`）、`PAYMENT_SITE_CODE`（`IPAS`）、`EMAIL_PROVIDER`、`EMAIL_FROM`、`SENTRY_ENVIRONMENT`。
 
-秘密（`npx wrangler secret put <NAME> -c wrangler.app.jsonc`，本機放 `.dev.vars`，範本 `.dev.vars.example`）：`BETTER_AUTH_SECRET`、`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`、`PAYMENT_API_KEY`、`PAYMENT_WEBHOOK_SECRET`、`CF_EMAIL_API_KEY`、`ADMIN_EMAILS`（擁有者 Email，逗號分隔；倉庫為公開，不可寫進 `vars`，且同名 var 與 secret 會衝突）。
+秘密（`npx wrangler secret put <NAME> -c wrangler.app.jsonc`，本機放 `.dev.vars`，範本 `.dev.vars.example`）：`BETTER_AUTH_SECRET`、`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`、`PAYMENT_API_KEY`、`PAYMENT_WEBHOOK_SECRET`、`CF_EMAIL_API_KEY`、`ADMIN_EMAILS`（擁有者 Email，逗號分隔；倉庫為公開，不可寫進 `vars`，且同名 var 與 secret 會衝突）、`SENTRY_DSN`（錯誤監控，專案 `ipas`，只收錯誤、不收個資；未設定時不送）：
+
+```sh
+op read "op://Dev/Sentry DSN ipas/credential" | tr -d '\n' | npx wrangler secret put SENTRY_DSN -c wrangler.app.jsonc
+```
 
 前端建置時變數（Astro `PUBLIC_*`）：`PUBLIC_PAYWALL_ENABLED=1` 啟用付費機制；`PUBLIC_ADSENSE_CLIENT=ca-pub-…` 啟用廣告。
 

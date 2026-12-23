@@ -24,6 +24,11 @@ export interface Env {
   CF_EMAIL_API_KEY?: string;
   /** 逗號分隔；可呼叫 /api/admin/* 的管理者 email */
   ADMIN_EMAILS?: string;
+  /** Sentry 專案 ipas 的 DSN（secret）；未設定時不送任何資料 */
+  SENTRY_DSN?: string;
+  SENTRY_ENVIRONMENT?: string;
+  /** 部署的 commit SHA，由 npm run deploy:app 帶入 */
+  SENTRY_RELEASE?: string;
   /** Workers Rate Limiting binding（wrangler.app.jsonc ratelimits）；未綁定時不限流 */
   CONTACT_LIMITER?: { limit(o: { key: string }): Promise<{ success: boolean }> };
 }

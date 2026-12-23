@@ -14,6 +14,7 @@ import type { Env } from './env';
 import { createOrder, fulfilPayment, getMe, listOffers, markRefunded, recordPaidFeatureUse, requestRefund } from './orders';
 import { checkoutHtml, paymentClient } from './payment';
 import { PaymentGatewayError } from './payment/gateway-client';
+import { reportError } from './sentry';
 import { parseSyncBody, syncUser, loadSync } from './sync';
 
 /** 開始作答即視為「已使用付費功能」的功能；須與 src/lib/entitlement.ts 的 countsAsPaidUse 一致（測試會比對） */
@@ -47,8 +48,13 @@ const truthy = (v: unknown) => v === true || v === 'on' || v === 'true' || v ===
 
 export function createApp(deps: AppDeps = {}) {
   const now = deps.now ?? (() => new Date());
-  const ctxCache = new WeakMap<object, Ctx>();
   const app = new Hono<HonoEnv>();
+
+  app.onError((e, c) => {
+    console.error(e);
+    reportError(e, `${c.req.method} ${c.req.path}`);
+    return c.text('Internal Server Error', 500);
+  });
 
   const origin = (c: C) => new URL(c.env.BETTER_AUTH_URL).origin;
   const sameOrigin = (c: C) => c.req.header('origin') === origin(c);
@@ -60,13 +66,9 @@ export function createApp(deps: AppDeps = {}) {
   }
 
   app.use('/api/*', async (c, next) => {
-    let ctx = ctxCache.get(c.env);
-    if (!ctx) {
-      const store = d1Store(c.env.DB);
-      ctx = { store, auth: createAuth(c.env, store.db, (deps.mailer ?? emailSenderFromEnv)(c.env)) };
-      ctxCache.set(c.env, ctx);
-    }
-    c.set('ctx', ctx);
+    // 每個請求各建一份：Better Auth 建立時就開始非同步初始化，跨請求共用會等到已結束請求的 promise（永不完成）
+    const store = d1Store(c.env.DB);
+    c.set('ctx', { store, auth: createAuth(c.env, store.db, (deps.mailer ?? emailSenderFromEnv)(c.env)) });
     await next();
     c.header('Cache-Control', 'no-store');
   });

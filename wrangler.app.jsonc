@@ -39,7 +39,9 @@
     // cf-email | console（cf-email 還需 CF_EMAIL_API_KEY 秘密）
     "EMAIL_PROVIDER": "cf-email",
     // 純位址；中繼會移除顯示名稱
-    "EMAIL_FROM": "no-reply@zhenhe-co.com"
+    "EMAIL_FROM": "no-reply@zhenhe-co.com",
+    // Sentry 警示規則以 production 比對；SENTRY_DSN 是秘密，SENTRY_RELEASE 由 deploy:app 帶入
+    "SENTRY_ENVIRONMENT": "production"
   },
   "routes": [
     { "pattern": "ipas.zhenhe-co.com", "custom_domain": true },
