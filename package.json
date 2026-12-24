@@ -10,13 +10,14 @@
     "papers": "npx tsx scripts/build-papers.ts",
     "check:dist": "npx tsx scripts/check-dist-bank.ts",
     "deploy": "env -u INCLUDE_OFFICIAL astro build && npm run check:dist && npx wrangler deploy",
-    "deploy:app": "env -u INCLUDE_OFFICIAL PUBLIC_PAYWALL_ENABLED=1 PUBLIC_ADSENSE_CLIENT=ca-pub-2083860552590797 astro build && npm run check:dist && npx wrangler deploy -c wrangler.app.jsonc",
+    "deploy:app": "env -u INCLUDE_OFFICIAL PUBLIC_PAYWALL_ENABLED=1 PUBLIC_ADSENSE_CLIENT=ca-pub-2083860552590797 astro build && npm run check:dist && npx wrangler deploy -c wrangler.app.jsonc --var SENTRY_RELEASE:$(git rev-parse HEAD)",
     "typecheck:worker": "tsc --noEmit -p worker",
     "test:worker": "vitest run worker"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.1",
     "@astrojs/sitemap": "^3.7.4",
+    "@sentry/cloudflare": "^11.29.0",
     "astro": "^7.4.5",
     "better-auth": "^1.7.16",
     "hono": "^4.13.16",

@@ -26,3 +26,7 @@ EMAIL_PROVIDER=console
 # 擁有者（管理員）Email，逗號分隔；用於標記退款的 /api/admin/*。倉庫為公開，勿寫進 wrangler.app.jsonc 的 vars，
 # 正式環境以 `printf "%s" "<管理員 Email>" | npx wrangler secret put ADMIN_EMAILS -c wrangler.app.jsonc` 設定。
 ADMIN_EMAILS=admin@example.com
+
+# Sentry（專案 ipas，只收錯誤）；留空則不送。正式環境取自 1Password「Sentry DSN ipas」（vault Dev），做法見 docs/payments.md。
+SENTRY_DSN=
+SENTRY_ENVIRONMENT=development
